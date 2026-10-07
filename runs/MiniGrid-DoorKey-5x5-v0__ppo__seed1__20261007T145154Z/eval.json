@@ -1,0 +1,21 @@
+{
+  "command": "C:\\Users\\manis\\miniconda3\\envs\\cap6671\\python.exe C:\\Users\\manis\\Desktop\\doorkey-baseline-git\\eval_checkpoint.py model_path=runs/MiniGrid-DoorKey-5x5-v0__ppo__seed1__20261007T145154Z/model.pt policy.also_random=true",
+  "device": "cpu",
+  "env_id": "MiniGrid-DoorKey-5x5-v0",
+  "episodes": 200,
+  "eval_seed": 12345,
+  "model_path": "C:\\Users\\manis\\Desktop\\doorkey-baseline-git\\runs\\MiniGrid-DoorKey-5x5-v0__ppo__seed1__20261007T145154Z\\model.pt",
+  "policy_mode": "sampled",
+  "random": {
+    "length_mean": 244.675,
+    "return_mean": 0.025169999999999998,
+    "return_std": 0.11706872468768079,
+    "success_rate": 0.06
+  },
+  "trained": {
+    "length_mean": 11.51,
+    "return_mean": 0.9585640000000001,
+    "return_std": 0.007036043206234586,
+    "success_rate": 1.0
+  }
+}

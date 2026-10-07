@@ -1,0 +1,7 @@
+{
+  "branch": "main",
+  "commit": "4ab2bd4c232ae37dbf02715b7a79fb6b1693c782",
+  "describe": "4ab2bd4-dirty",
+  "dirty": true,
+  "status_porcelain": "D runs/MiniGrid-DoorKey-8x8-v0__ppo__seed1__20261007T012255Z/command.txt\n D runs/MiniGrid-DoorKey-8x8-v0__ppo__seed1__20261007T012255Z/config.json\n D runs/MiniGrid-DoorKey-8x8-v0__ppo__seed1__20261007T012255Z/eval.json\n D runs/MiniGrid-DoorKey-8x8-v0__ppo__seed1__20261007T012255Z/git.json\n D runs/MiniGrid-DoorKey-8x8-v0__ppo__seed1__20261007T012255Z/metrics.csv"
+}
