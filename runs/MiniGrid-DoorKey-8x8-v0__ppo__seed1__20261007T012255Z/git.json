@@ -1,0 +1,7 @@
+{
+  "branch": "<failed: fatal: not a git repository (or any of the parent directories): .git>",
+  "commit": "<failed: fatal: not a git repository (or any of the parent directories): .git>",
+  "describe": "<failed: fatal: not a git repository (or any of the parent directories): .git>",
+  "dirty": false,
+  "status_porcelain": "<failed: fatal: not a git repository (or any of the parent directories): .git>"
+}
