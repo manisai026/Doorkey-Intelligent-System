@@ -1,1 +1,0 @@
-'C:\Users\manis\miniconda3\envs\CAP6671\python.exe' 'C:\Users\manis\Desktop\doorkey-baseline-git\ppo_minigrid.py' env=doorkey8x8 seed=1

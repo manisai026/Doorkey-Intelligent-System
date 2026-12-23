@@ -20,6 +20,12 @@ defaults:
   - override hydra/hydra_logging: none
   - override hydra/job_logging: none
 
+shaping:
+  # One-time bonus added to the TRAINING reward the first time the agent's own
+  # observation shows it holding the key in an episode. 0.0 = baseline reward.
+  key_bonus: 0.0
+  door_bonus: 0.1
+  
 # Label for this experiment. Goes into the run directory name, nothing else
 # reads it. Name the change you are testing, e.g. "ent0.02" or "control".
 exp_name: ppo

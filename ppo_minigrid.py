@@ -82,6 +82,8 @@ NUM_STATE = len(STATE_TO_IDX)     # 3
 IMAGE_CHANNELS = NUM_OBJECT + NUM_COLOR + NUM_STATE
 NUM_DIRECTIONS = 4
 
+KEY_ID = OBJECT_TO_IDX["key"]  # 5   (NEW: used by KeyBonus)
+DOOR_ID = OBJECT_TO_IDX["door"]  # 4
 
 class DropMission(gym.ObservationWrapper):
     """Keep `image` and `direction`, drop the mission string.
@@ -102,7 +104,48 @@ class DropMission(gym.ObservationWrapper):
     def observation(self, obs):
         return {"image": obs["image"], "direction": obs["direction"]}
 
+class KeyBonus(gym.Wrapper):
+    """NEW. Training-only shaping: one-time bonus when the agent SEES itself holding the key."""
+ 
+    def __init__(self, env: gym.Env, bonus: float):
+        super().__init__(env)
+        self.bonus = float(bonus)
+        self.awarded = False
+ 
+    def reset(self, **kwargs):
+        self.awarded = False
+        return self.env.reset(**kwargs)
+ 
+    def step(self, action):
+        obs, reward, terminated, truncated, info = self.env.step(action)
+        if not self.awarded and int(obs["image"][3, 6, 0]) == KEY_ID:
+            reward = reward + self.bonus
+            self.awarded = True
+        if terminated or truncated:
+            self.awarded = False
+        return obs, reward, terminated, truncated, info
 
+class DoorBonus(gym.Wrapper):
+    """NEW. Training-only shaping: one-time bonus when an OPEN door is visible in the observation."""
+
+    def __init__(self, env: gym.Env, bonus: float):
+        super().__init__(env)
+        self.bonus = float(bonus)
+        self.awarded = False
+    def reset(self, **kwargs):
+        self.awarded = False
+        return self.env.reset(**kwargs)
+    def step(self, action):
+        obs, reward, terminated, truncated, info = self.env.step(action)
+        img = obs["image"]
+        # channel 0 = object type, channel 2 = state (0 open, 1 closed, 2 locked)
+        if not self.awarded and bool(((img[:, :, 0] == DOOR_ID) & (img[:, :, 2] == 0)).any()):
+            reward = reward + self.bonus
+            self.awarded = True
+        if terminated or truncated:
+            self.awarded = False
+        return obs, reward, terminated, truncated, info
+    
 def encode_obs(image: torch.Tensor, direction: torch.Tensor):
     """(B,7,7,3) uint8 and (B,) int -> (B,20,7,7) float and (B,4) float."""
     idx = image.long()
@@ -128,7 +171,6 @@ def make_env(env_id: str, idx: int, record_stats: bool = True):
         return env
 
     return thunk
-
 
 # ---------------------------------------------------------------------------
 # Network
@@ -389,9 +431,19 @@ def train(cfg: DictConfig, argv: list[str]) -> str:
         )
 
     seed_everything(cfg.seed)
+    # CHANGED: passes the shaping bonus (0.0 = baseline reward, no wrapper added)
+    def make_train_env(i):
+        def thunk():
+            env = make_env(cfg.env.env_id, i)()
+            if cfg.shaping.key_bonus > 0:
+                env = KeyBonus(env, cfg.shaping.key_bonus)  # outside RecordEpisodeStatistics
+            if cfg.shaping.door_bonus > 0:
+                env = DoorBonus(env, cfg.shaping.door_bonus)
+            return env
+        return thunk
 
     envs = SyncVectorEnv(
-        [make_env(cfg.env.env_id, i) for i in range(cfg.ppo.num_envs)],
+        [make_train_env(i) for i in range(cfg.ppo.num_envs)],
         autoreset_mode=AutoresetMode.SAME_STEP,
     )
     assert isinstance(envs.single_action_space, spaces.Discrete)
